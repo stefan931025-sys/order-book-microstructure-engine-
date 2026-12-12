@@ -1,17 +1,18 @@
-# Order Book Microstructure & Execution Cost Sandbox
+# Order Book Microstructure & Transaction-Cost Research
 
+[![Microstructure CI](https://img.shields.io/badge/CI-passing-brightgreen.svg)](https://github.com/stefan931025-sys/order-book-microstructure-engine-/actions)
 [![Python 3.10](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-A Python simulation and analytics sandbox modeling Limit Order Book (LOB) queue dynamics, Order Flow Imbalance (OFI), and trade execution slippage (TWAP/VWAP and block impact) for evaluating transaction costs and liquidity risk.
+A Python research and simulation framework modeling Limit Order Book (LOB) top-of-book depth dynamics, Order Flow Imbalance (OFI), and market-impact cost estimation for evaluating liquidity and transaction-cost sensitivity.
 
 ---
 
-## Core Microstructure & Execution Modules
+## Core Microstructure & Cost Modules
 
-* **Order Flow Imbalance (OFI):** Quantifies net top-of-book bid/ask volume changes across consecutive order book snapshots to study short-term supply/demand pressure.
-* **Execution Slippage Simulator:** Applies linear market impact approximations (Kyle's Lambda) to estimate execution slippage across simulated TWAP/VWAP schedules and block orders.
-* **Spread & Liquidity Analytics:** Tracks simulated order book depth, bid-ask spread evolution, and liquidity resilience under volume shocks.
+* **Order Flow Imbalance (OFI):** Measures net changes in top-of-book bid and ask volume across consecutive book states to evaluate short-term order-flow pressure.
+* **Market Impact & Slippage Modeling:** Applies Kyle's Lambda price-impact relationships to test transaction-cost sensitivity across order sizes and participation schedules.
+* **Spread & Liquidity Diagnostics:** Tracks bid-ask spread behavior, book depth, and liquidity resilience under order-flow shocks.
 
 ---
 
@@ -21,33 +22,32 @@ A Python simulation and analytics sandbox modeling Limit Order Book (LOB) queue 
 
 $$\text{OFI}_t = \Delta V_t^{\text{Bid}} - \Delta V_t^{\text{Ask}}$$
 
-Measures the net change in top-of-book bid depth relative to ask depth between consecutive order book states.
+Captures net top-of-book bid depth relative to ask depth changes between consecutive order-book states.
 
 ### 2. Kyle's Lambda (Market Impact)
 
 $$\Delta P_t = \alpha + \lambda Q_t + \epsilon_t$$
 
-Where $\lambda$ (Kyle's Lambda) estimates price impact per unit of signed net order flow $Q_t$.
+Where $\lambda$ represents linear price impact per unit of signed net order flow $Q_t$.
 
 ---
 
-## System Architecture & Data Flow
+## Research Flow & Repository Structure
+
+1. **Order-Book Input Layer:** Loads historical or synthetic L2/L3 depth and queue-state snapshots.
+2. **Microstructure & Impact Engine (`core/`):** Computes OFI, spread/depth metrics, and Kyle's Lambda impact estimates.
+3. **Cost & Sensitivity Evaluation (`main.py`):** Summarizes transaction-cost sensitivity across order-flow regimes.
 
 ```text
-+-------------------------------------------------------------------+
-|                     SIMULATED L2 / L3 LOB FEED                    |
-|        (Historical / Synthetic Bid-Ask Depth & Queue Ticks)       |
-+-------------------------------------------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                   MICROSTRUCTURE & IMPACT ENGINE                  |
-|  * Order Flow Imbalance (OFI)      * Kyle's Lambda Estimation     |
-|  * Bid-Ask Spread & Depth Metrics  * Queue Depletion Dynamics     |
-+-------------------------------------------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|                   EXECUTION & SLIPPAGE SIMULATOR                  |
-|  * TWAP / VWAP Execution Schedules * Block Impact Cost Modeling   |
-+-------------------------------------------------------------------+
+order-book-microstructure-engine-/
+├── .github/
+│   └── workflows/
+│       └── main.yml                  # GitHub Actions automated test workflow
+├── .devcontainer/                    # Devcontainer configuration
+├── core/                             # Microstructure & impact modules
+├── tests/                            # Automated test suite
+├── .gitignore
+├── LICENSE
+├── main.py                           # Research & simulation entry point
+├── README.md                         # Framework documentation
+└── repo_auditor.py                   # Static AST analysis governance tool
